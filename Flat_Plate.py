@@ -1,36 +1,36 @@
+"""Flat plate geometry and computational grid generation."""
+
 import numpy as np
 
+
 class flat_plate:
+    """Represents a flat plate of length L, width w, and surface temperature Tp."""
 
-    def __init__(self,L,Tp):
-        
-        self.L          = L     # Lenght of the plate (m)
-        self.w          = 1     # Withd of the plate  (w)
-        self.Tp         = Tp    # Surface Temperature (K)
-        self.x,self.y   = [],[] # x, y grid vectors
-        self.X,self.Y   = [],[] # X, Y Grid            
-        self.eta        = []    # eta
-        self.ETA        = []    # ETA Grid
-    
-    def grid(self,delta_est,ue,nu):
+    def __init__(self, L, Tp, w=1.0):
+        self.L = float(L)       # Length of the plate (m)
+        self.w = float(w)       # Width of the plate (m)
+        self.Tp = float(Tp)     # Plate surface temperature (K)
+        self.x, self.y = [], []
+        self.X, self.Y = [], []
+        self.eta = []
+        self.ETA = []
 
-        ## Grid Generation (By default grid is not generated)
-        n_x = 500
-        n_y = 500
+    def grid(self, delta_est, ue, nu, n_x=500, n_y=300, eta_max=10.0):
+        """Generate streamwise (x), wall-normal (y), and similarity (eta) grids."""
+        # Log-spaced x grid to resolve the leading-edge singularity accurately
+        self.x = self.L * np.logspace(-6, 0, n_x + 1)
 
-        # Mesh X Grid
-        self.x    = self.L*np.logspace(-5,0,n_x+1)
-        #self.x    = np.linspace(0,self.L,1000) 
-        #self.x[0] = 10e-6     
+        # Wall-normal y grid covering both laminar and turbulent thicknesses
+        Re_L = ue * self.L / nu
+        delta_turb_est = 0.38 * self.L * (Re_L ** (-0.2))
+        y_top = max(12.0 * delta_est, 1.5 * delta_turb_est)
+        self.y = np.linspace(0.0, y_top, n_y + 1)
 
-        # Mesh Y Grid boundary layer height
-        self.y    = np.linspace(0,50*delta_est,n_y+1)  
+        # Similarity variable grid for hydrodynamic boundary layer
+        self.eta = np.linspace(0.0, float(eta_max), n_x + 1)
 
-        ## Lineal Vector of etas
-        self.eta    = np.linspace(0, 6, n_x+1)
-        
-        # Meshgrid
-        self.X, self.Y   = np.meshgrid(self.x, self.y)
+        # 2D physical meshgrid
+        self.X, self.Y = np.meshgrid(self.x, self.y)
 
-        # Non dimensional distance Meshgrid              
-        self.ETA    = (ue/(2*nu*self.X))**0.5 * self.Y         
+        # Baseline Blasius similarity coordinate meshgrid (beta = 0)
+        self.ETA = np.sqrt(ue / (2.0 * nu * self.X)) * self.Y

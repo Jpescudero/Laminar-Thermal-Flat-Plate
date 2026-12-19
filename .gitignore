@@ -17,3 +17,12 @@ env/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local course notes, PDFs, and legacy working folders (kept locally in Drive)
+*.pdf
+Class/
+Jupyter Notebook/
+Laminar Solution/
+LES_3D/
+SST_Transition_2D/
+Turbulent/
